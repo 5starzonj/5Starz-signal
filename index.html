@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>5STARZ Signal</title>
+<meta name="claude:search" content="Dark trading-terminal style crypto dashboard with live candlestick charts for BTC, ETH, SOL, DOGE and XRP, EMA, Bollinger Bands, RSI and MACD indicators, and a Bull, Bear or Neutral signal badge.">
+<style>
+:root{--bg:#0b0b0c;--panel:#141416;--line:#2a2a2e;--text:#f2f2f3;--muted:#8e8e95;--gold:#e5e5e7;--bull:#22c55e;--bear:#ef4444;--neutral:#a3a3a8}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background-color:var(--bg);background-image:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.04),transparent 60%),radial-gradient(1px 1px at 20% 30%,rgba(255,255,255,.7),transparent),radial-gradient(1px 1px at 70% 60%,rgba(255,255,255,.5),transparent),radial-gradient(1.5px 1.5px at 40% 12%,rgba(255,255,255,.8),transparent),radial-gradient(1px 1px at 40% 80%,rgba(255,255,255,.4),transparent),radial-gradient(1px 1px at 8% 88%,rgba(255,255,255,.5),transparent);background-size:100% 100%,420px 420px,420px 420px,420px 420px,420px 420px,420px 420px;background-attachment:fixed;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px}
+.app{display:grid;grid-template-columns:200px 1fr 300px;height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:20px 14px;overflow:auto}
+.brand{display:flex;gap:10px;align-items:center;margin-bottom:26px}
+.star{color:var(--gold);font-size:28px;line-height:1}
+.brand b{display:block;color:var(--gold);letter-spacing:.08em;font-size:16px}
+.brand small{color:var(--muted);letter-spacing:.2em;text-transform:uppercase;font-size:10px}
+nav{display:flex;flex-direction:column;gap:4px;margin-bottom:26px}
+.nav{padding:8px 10px;border-radius:6px;color:var(--muted);cursor:default;display:flex;justify-content:space-between}
+.nav.on{background:rgba(255,255,255,.08);color:var(--gold)}
+.nav.dim i{font-style:normal;font-size:10px;opacity:.6;align-self:center}
+h6{color:var(--muted);font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 10px}
+.ind label{display:flex;gap:10px;align-items:center;padding:7px 4px;color:var(--text);cursor:pointer}
+.ind input{accent-color:var(--gold);width:15px;height:15px}
+.main{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+.top{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+select,button{background:#1c1c20;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font:inherit;cursor:pointer}
+button:hover,select:hover{border-color:var(--gold)}
+.price{display:flex;gap:8px;align-items:baseline;margin-left:8px}
+#price{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+#chg{font-size:13px;color:var(--muted)}
+.grow{flex:1}
+.status{color:var(--muted);font-size:12px;display:flex;gap:6px;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--neutral);display:inline-block}
+.dot.live{background:var(--bull);box-shadow:0 0 8px var(--bull)}
+.cwrap{flex:1;position:relative;min-height:240px;margin:10px 14px}
+.sub{height:120px;position:relative;margin:0 14px 10px}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.right{background:var(--panel);border-left:1px solid var(--line);padding:22px 18px;overflow:auto}
+.badge{border:1px solid var(--line);border-radius:14px;padding:26px 14px;text-align:center;background:rgba(20,20,22,.8)}
+.badge .word{font-size:58px;font-weight:800;letter-spacing:.06em;line-height:1}
+.badge .sub2{color:var(--muted);margin-top:10px;font-size:13px}
+.badge.bull{border-color:var(--bull);box-shadow:0 0 30px rgba(34,197,94,.18)}
+.badge.bull .word{color:var(--bull)}
+.badge.bear{border-color:var(--bear);box-shadow:0 0 30px rgba(239,68,68,.18)}
+.badge.bear .word{color:var(--bear)}
+.badge.neutral{border-color:var(--neutral);box-shadow:0 0 30px rgba(245,158,11,.14)}
+.badge.neutral .word{color:var(--neutral)}
+.why{margin-top:22px}
+.why h6{margin-bottom:12px}
+.row{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.pip{width:10px;height:10px;border-radius:50%;margin-top:5px;flex:none}
+.row b{display:block;font-weight:600}
+.row span{color:var(--muted);font-size:13px}
+.disc{margin-top:22px;color:var(--muted);font-size:11px;line-height:1.5}
+.notice{background:rgba(245,158,11,.1);color:var(--neutral);border:1px solid rgba(245,158,11,.3);border-radius:6px;padding:6px 10px;font-size:12px;margin:0 14px;margin-top:10px}
+.moon{position:fixed;top:92px;right:330px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#fbfbf8 0%,#dcdcd8 40%,#a9a9a5 75%,#8a8a87 100%);box-shadow:0 0 50px 8px rgba(230,230,240,.10),inset -14px -10px 24px rgba(0,0,0,.30);z-index:0;pointer-events:none;overflow:hidden}
+.moon::before{content:"";position:absolute;width:44px;height:36px;left:22%;top:34%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(95,95,95,.35) 0%,rgba(95,95,95,0) 70%)}
+.moon::after{content:"";position:absolute;width:58px;height:42px;right:16%;bottom:20%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(85,85,85,.28) 0%,rgba(85,85,85,0) 70%)}
+@media(max-width:1000px){.app{grid-template-columns:1fr;height:auto}html,body{overflow:auto}aside,.right{border:0}.main{height:70vh}}
+</style>
+</head>
+<body>
+<div class="moon"></div>
+<div class="app">
+  <aside>
+    <div class="brand"><span class="star">★</span><div><b>5STARZ</b><small>Signal</small></div></div>
+    <nav>
+      <div class="nav on">Dashboard</div>
+      <div class="nav dim">Watchlist <i>soon</i></div>
+      <div class="nav dim">Signal history <i>soon</i></div>
+      <div class="nav dim">Settings <i>soon</i></div>
+    </nav>
+    <h6>Indicators</h6>
+    <div class="ind">
+      <label><input type="checkbox" id="i-ema" checked> EMA 9 / 21 / 50</label>
+      <label><input type="checkbox" id="i-bb" checked> Bollinger Bands</label>
+      <label><input type="checkbox" id="i-rsi" checked> RSI (14)</label>
+      <label><input type="checkbox" id="i-macd" checked> MACD (12/26/9)</label>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="top">
+      <select id="pair">
+        <option value="BTC">BTC / USD</option>
+        <option value="ETH">ETH / USD</option>
+        <option value="SOL">SOL / USD</option>
+        <option value="DOGE">DOGE / USD</option>
+        <option value="XRP">XRP / USD</option>
+      </select>
+      <select id="tf">
+        <option value="60">1m</option>
+        <option value="300">5m</option>
+        <option value="900">15m</option>
+        <option value="3600" selected>1h</option>
+        <option value="86400">1D</option>
+      </select>
+      <div class="price"><span id="price">—</span><span id="chg"></span></div>
+      <span class="grow"></span>
+      <span class="status"><span class="dot" id="dot"></span><span id="status">Connecting…</span></span>
+      <button id="refresh">Refresh</button>
+    </header>
+    <div id="notice" class="notice" hidden>Live feed unavailable, showing demo data.</div>
+    <div class="cwrap"><canvas id="main"></canvas></div>
+    <div class="sub" id="sub-rsi"><canvas id="rsi"></canvas></div>
+    <div class="sub" id="sub-macd"><canvas id="macd"></canvas></div>
+  </main>
+
+  <section class="right">
+    <div id="badge" class="badge neutral">
+      <div class="word">—</div>
+      <div class="sub2">Loading signal…</div>
+    </div>
+    <div class="why">
+      <h6>Why this call</h6>
+      <div id="why"></div>
+    </div>
+    <p class="disc">Signals are informational only and are not financial advice. Crypto is volatile; trade at your own risk.</p>
+  </section>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const PRICE_FMT = v => v.toLocaleString(undefined,{maximumFractionDigits: v < 1 ? 5 : 2});
+const state = {pair:'BTC', tf:3600, live:false, candles:[], ind:{ema:true,bb:true,rsi:true,macd:true}};
+
+/* ---------- Data: Coinbase public candles ---------- */
+async function loadCandles(){
+  try{
+    const r = await fetch(`https://api.exchange.coinbase.com/products/${state.pair}-USD/candles?granularity=${state.tf}`);
+    if(!r.ok) throw new Error(r.status);
+    const rows = await r.json();
+    if(!Array.isArray(rows) || rows.length < 60) throw new Error('not enough data');
+    state.live = true;
+    return rows.map(x=>({t:x[0], low:x[1], high:x[2], open:x[3], close:x[4]})).reverse();
+  }catch(e){
+    state.live = false;
+    return demoCandles();
+  }
+}
+function demoCandles(){
+  let p = {BTC:95000,ETH:3400,SOL:200,DOGE:0.35,XRP:2.4}[state.pair];
+  const out = [], now = Date.now()/1000;
+  for(let i=300;i>0;i--){
+    const o = p; p = p*(1+(Math.random()-0.5)*0.012);
+    const h = Math.max(o,p)*(1+Math.random()*0.004);
+    const l = Math.min(o,p)*(1-Math.random()*0.004);
+    out.push({t:now-i*state.tf, open:o, close:p, high:h, low:l});
+  }
+  return out;
+}
+
+/* ---------- Indicators ---------- */
+function ema(vals,p){
+  const k = 2/(p+1); let prev = vals[0];
+  return vals.map((v,i)=>{ prev = i ? v*k + prev*(1-k) : v; return prev; });
+}
+function bb(c,p=20,m=2){
+  return c.map((_,i)=>{
+    if(i < p-1) return null;
+    const s = c.slice(i-p+1,i+1), mean = s.reduce((a,b)=>a+b,0)/p;
+    const sd = Math.sqrt(s.reduce((a,b)=>a+(b-mean)**2,0)/p);
+    return {mid:mean, up:mean+m*sd, lo:mean-m*sd};
+  });
+}
+function rsi(c,p=14){
+  const out = Array(c.length).fill(null);
+  let g=0, l=0;
+  for(let i=1;i<=p;i++){ const d=c[i]-c[i-1]; d>0 ? g+=d : l-=d; }
+  g/=p; l/=p; out[p] = 100 - 100/(1 + g/(l||1e-9));
+  for(let i=p+1;i<c.length;i++){
+    const d=c[i]-c[i-1];
+    g=(g*(p-1)+Math.max(d,0))/p; l=(l*(p-1)+Math.max(-d,0))/p;
+    out[i] = 100 - 100/(1 + g/(l||1e-9));
+  }
+  return out;
+}
+function macd(c){
+  const e12=ema(c,12), e26=ema(c,26);
+  const line = e12.map((v,i)=>v-e26[i]);
+  const sig = ema(line,9);
+  return {line, sig, hist: line.map((v,i)=>v-sig[i])};
+}
+
+/* ---------- Drawing ---------- */
+function prep(cv){
+  const r = cv.getBoundingClientRect(), d = devicePixelRatio||1;
+  cv.width = r.width*d; cv.height = r.height*d;
+  const ctx = cv.getContext('2d'); ctx.setTransform(d,0,0,d,0,0);
+  ctx.clearRect(0,0,r.width,r.height);
+  ctx.font = '11px system-ui';
+  return {w:r.width, h:r.height, ctx};
+}
+function drawLine(ctx,pts,col,dash){
+  ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=1.4; ctx.setLineDash(dash||[]);
+  ctx.beginPath(); let go=false;
+  pts.forEach(p=>{ if(!p){go=false;return;} go ? ctx.lineTo(p[0],p[1]) : ctx.moveTo(p[0],p[1]); go=true; });
+  ctx.stroke(); ctx.restore();
+}
+function drawMain(){
+  const c = state.candles; if(!c.length) return;
+  const {w,h,ctx} = prep($('main'));
+  const pad={l:8,r:70,t:12,b:12}, pw=w-pad.l-pad.r, ph=h-pad.t-pad.b;
+  const N=c.length, cw=pw/N, closes=c.map(x=>x.close), bbs=bb(closes);
+  let hi=Math.max(...c.map(x=>x.high)), lo=Math.min(...c.map(x=>x.low));
+  if(state.ind.bb) bbs.forEach(b=>{ if(b){ hi=Math.max(hi,b.up); lo=Math.min(lo,b.lo); } });
+  const Y=v=>pad.t+(hi-v)/(hi-lo)*ph, X=i=>pad.l+i*cw+cw/2;
+
+  ctx.strokeStyle='#2a2d33'; ctx.fillStyle='#8a8f98'; ctx.lineWidth=1;
+  for(let k=0;k<=5;k++){
+    const v=lo+(hi-lo)*k/5, y=Y(v);
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(w-pad.r,y); ctx.stroke();
+    ctx.fillText(PRICE_FMT(v), w-pad.r+6, y+4);
+  }
+  if(state.ind.bb){
+    drawLine(ctx, bbs.map((b,i)=>b&&[X(i),Y(b.up)]), 'rgba(148,163,184,.7)');
+    drawLine(ctx, bbs.map((b,i)=>b&&[X(i),Y(b.lo)]), 'rgba(148,163,184,.7)');
+    drawLine(ctx, bbs.map((b,i)=>b&&[X(i),Y(b.mid)]), 'rgba(148,163,184,.4)', [4,4]);
+  }
+  c.forEach((x,i)=>{
+    const col = x.close>=x.open ? '#22c55e' : '#ef4444';
+    ctx.strokeStyle=col; ctx.beginPath(); ctx.moveTo(X(i),Y(x.high)); ctx.lineTo(X(i),Y(x.low)); ctx.stroke();
+    const top=Y(Math.max(x.open,x.close)), bot=Y(Math.min(x.open,x.close));
+    ctx.fillStyle=col; ctx.fillRect(X(i)-cw*0.35, top, Math.max(1,cw*0.7), Math.max(1,bot-top));
+  });
+  if(state.ind.ema){
+    drawLine(ctx, ema(closes,9).map((v,i)=>[X(i),Y(v)]), '#38bdf8');
+    drawLine(ctx, ema(closes,21).map((v,i)=>[X(i),Y(v)]), '#f472b6');
+    drawLine(ctx, ema(closes,50).map((v,i)=>[X(i),Y(v)]), '#a78bfa');
+    ctx.fillStyle='#8a8f98'; ctx.fillText('EMA 9 · 21 · 50', pad.l+6, pad.t+12);
+  }
+  const last=closes[N-1]; ctx.fillStyle='#e5e5e7';
+  ctx.fillRect(w-pad.r, Y(last)-8, pad.r-2, 16);
+  ctx.fillStyle='#131416'; ctx.fillText(PRICE_FMT(last), w-pad.r+4, Y(last)+4);
+}
+function drawRSI(){
+  $('sub-rsi').hidden = !state.ind.rsi; if(!state.ind.rsi || !state.candles.length) return;
+  const {w,h,ctx} = prep($('rsi'));
+  const c=state.candles.map(x=>x.close), r=rsi(c);
+  const pad={l:8,r:70,t:8,b:8}, pw=w-pad.l-pad.r, cw=pw/c.length;
+  const X=i=>pad.l+i*cw+cw/2, Y=v=>pad.t+(100-v)/100*(h-pad.t-pad.b);
+  ctx.strokeStyle='#2a2d33'; ctx.fillStyle='#8a8f98';
+  [30,70].forEach(v=>{ ctx.beginPath(); ctx.moveTo(pad.l,Y(v)); ctx.lineTo(w-pad.r,Y(v)); ctx.stroke(); ctx.fillText(v,w-pad.r+6,Y(v)+4); });
+  drawLine(ctx, r.map((v,i)=>v==null?null:[X(i),Y(v)]), '#f5c542');
+  ctx.fillText('RSI 14', pad.l+6, pad.t+12);
+}
+function drawMACD(){
+  $('sub-macd').hidden = !state.ind.macd; if(!state.ind.macd || !state.candles.length) return;
+  const {w,h,ctx} = prep($('macd'));
+  const c=state.candles.map(x=>x.close), m=macd(c);
+  const pad={l:8,r:70,t:8,b:8}, pw=w-pad.l-pad.r, cw=pw/c.length, half=(h-pad.t-pad.b)/2, mid=pad.t+half;
+  const mx=Math.max(...m.line.map(Math.abs),...m.sig.map(Math.abs),1e-9);
+  const X=i=>pad.l+i*cw+cw/2, Y=v=>mid - v/mx*half;
+  ctx.strokeStyle='#2a2d33'; ctx.beginPath(); ctx.moveTo(pad.l,mid); ctx.lineTo(w-pad.r,mid); ctx.stroke();
+  m.hist.forEach((v,i)=>{
+    ctx.fillStyle = v>=0 ? 'rgba(34,197,94,.6)' : 'rgba(239,68,68,.6)';
+    const y0=Y(0), y1=Y(v);
+    ctx.fillRect(X(i)-cw*0.35, Math.min(y0,y1), Math.max(1,cw*0.7), Math.max(1,Math.abs(y1-y0)));
+  });
+  drawLine(ctx, m.line.map((v,i)=>[X(i),Y(v)]), '#38bdf8');
+  drawLine(ctx, m.sig.map((v,i)=>[X(i),Y(v)]), '#f472b6');
+  ctx.fillStyle='#8a8f98'; ctx.fillText('MACD 12/26/9', pad.l+6, pad.t+12);
+}
+
+/* ---------- Signal logic ----------
+   Four checks, each +1 (bullish), -1 (bearish) or 0.
+   Total +2 or more = BULL, -2 or less = BEAR, otherwise NEUTRAL. */
+function updateSignal(){
+  const c = state.candles.map(x=>x.close);
+  const badge=$('badge'), why=$('why');
+  if(c.length < 55){ badge.className='badge neutral'; badge.innerHTML='<div class="word">—</div><div class="sub2">Not enough data yet</div>'; why.innerHTML=''; return; }
+  const n=c.length-1, close=c[n];
+  const e9=ema(c,9)[n], e21=ema(c,21)[n], e50=ema(c,50)[n];
+  const t=(close>e9?1:-1)+(e9>e21?1:-1)+(e21>e50?1:-1);
+  const b=bb(c)[n], r=rsi(c)[n], hist=macd(c).hist[n];
+  const checks=[
+    {name:'Trend (EMA 9/21/50)', pts: t>=2?1:t<=-2?-1:0,
+     text: t>=2?'Price and EMAs stacked bullish':t<=-2?'Price and EMAs stacked bearish':'EMAs tangled, no clear trend'},
+    {name:'Momentum (RSI)', pts: r>55?1:r<45?-1:0,
+     text: `RSI ${r.toFixed(0)} · ${r>55?'buyers in control':r<45?'sellers in control':'neutral zone'}`},
+    {name:'MACD', pts: hist>0?1:-1,
+     text: hist>0?'MACD histogram positive':'MACD histogram negative'},
+    {name:'Bollinger position', pts: close>b.mid?1:-1,
+     text: `Price ${close>b.mid?'above':'below'} the middle band`}
+  ];
+  const score = checks.reduce((a,x)=>a+x.pts,0);
+  const label = score>=2?'BULL':score<=-2?'BEAR':'NEUTRAL';
+  const cls = score>=2?'bull':score<=-2?'bear':'neutral';
+  const sub = label==='BULL'?'Bullish bias':label==='BEAR'?'Bearish bias':'No clear edge';
+  badge.className='badge '+cls;
+  badge.innerHTML=`<div class="word">${label}</div><div class="sub2">${sub} · score ${score>0?'+':''}${score} of ±4</div>`;
+  const colorOf = p => p>0?'var(--bull)':p<0?'var(--bear)':'var(--neutral)';
+  why.innerHTML = checks.map(x=>`<div class="row"><span class="pip" style="background:${colorOf(x.pts)}"></span><div><b>${x.name}</b><span>${x.text}</span></div></div>`).join('');
+}
+
+/* ---------- Page wiring ---------- */
+function render(){
+  drawMain(); drawRSI(); drawMACD(); updateSignal();
+  const c=state.candles;
+  if(c.length){
+    const last=c[c.length-1].close, first=c[0].close, pct=(last/first-1)*100;
+    $('price').textContent = PRICE_FMT(last);
+    $('chg').textContent = `${pct>=0?'▲':'▼'} ${Math.abs(pct).toFixed(2)}%`;
+    $('chg').style.color = pct>=0 ? 'var(--bull)' : 'var(--bear)';
+  }
+  $('dot').className = 'dot' + (state.live?' live':'');
+  $('status').textContent = state.live ? 'Live · Coinbase' : 'Demo data';
+  $('notice').hidden = state.live;
+}
+async function load(){
+  state.candles = await loadCandles();
+  render();
+}
+$('pair').addEventListener('change', e=>{ state.pair=e.target.value; load(); });
+$('tf').addEventListener('change', e=>{ state.tf=+e.target.value; load(); });
+$('refresh').addEventListener('click', load);
+['ema','bb','rsi','macd'].forEach(k=>{
+  $('i-'+k).addEventListener('change', e=>{ state.ind[k]=e.target.checked; render(); });
+});
+window.addEventListener('resize', render);
+load();
+setInterval(load, 30000);
+</script>
+</body>
+</html>
