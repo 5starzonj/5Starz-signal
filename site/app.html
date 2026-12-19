@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#101113"><meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<title>5starz</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%23111215'/%3E%3Cpath d='M29 4L32 18L46 19L33 28L35 42L23 34L8 42L15 27L4 18L20 18Z' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/app.css">
+
+</head>
+<body>
+<header>
+<div class="wrap top">
+<button class="logo" data-page="home" aria-label="5starz home"><svg viewBox="0 0 56 49" width="51" height="45" aria-hidden="true">
+<path fill="currentColor" d="M34.5 3.5 36 18l15 2-14.2 7.7.8 15-11.2-10L11 40l8.7-13.8L10 16l15 1.2Z"/>
+<path d="M2 39Q16 25 42 22Q16 30 9 43Z" fill="#101113"/>
+<path d="M0 44Q9 29 35 24Q12 32 0 44Z" fill="white"/>
+<path d="M13 1q.6 5 6 6-5.3.8-6 6-.9-5.2-6-6 5.1-1 6-6ZM47 5q.5 3.4 4 4-3.5.4-4 4-.4-3.5-4-4 3.6-.6 4-4Z" fill="currentColor"/></svg><span>5starz</span></button>
+<nav aria-label="Views"><button data-page="home" class="active"><i data-i="activity"></i>Dashboard</button><button data-page="record"><i data-i="trophy"></i>Track record</button><button data-page="test"><i data-i="history"></i>Backtest</button></nav>
+<div class="tools">
+<button id="status" class="status" title="Feed details"><b></b><span>Connecting</span></button>
+<span class="vline"></span>
+<button class="icon" id="notify" title="Alerts" aria-label="Alerts"><i data-i="bell"></i></button>
+<button class="icon" id="settings" title="Settings" aria-label="Settings"><i data-i="settings"></i></button>
+<button id="account" class="btn small" title="Account" aria-label="Account"><i data-i="user"></i><span>Account</span></button>
+</div>
+</div>
+</header>
+<main class="wrap">
+<section id="home">
+<div class="hero card">
+<div id="modeHome"></div>
+<div class="signal" id="signal" role="status"><h1>Wait</h1><i data-i="pause"></i></div>
+<button class="agreement" id="agreement" title="How signals work"></button>
+</div>
+<div id="contract" class="card" hidden></div>
+<div id="warn" class="notice" hidden></div>
+<section class="card watch" aria-label="Watchlist">
+<div class="row watchTop"><h2>Watchlist</h2><button class="link" id="editWatch">Edit<i data-i="settings"></i></button></div>
+<div id="watchlist" class="watchList"></div>
+</section>
+<div class="grid">
+<section class="card chart" id="chartCard">
+<div class="chartTop">
+<div class="symbol" id="symbol"></div>
+<div class="chartBtns">
+<div id="frames" class="segments"></div>
+<div class="segments" id="stylePick"><button data-style="candles" class="active" title="Candlesticks" aria-label="Candlesticks"><i data-i="candles"></i></button><button data-style="line" title="Line chart" aria-label="Line chart"><i data-i="line"></i></button></div>
+<div class="segments zoom"><button id="zoomOut" title="Zoom out" aria-label="Zoom out"><i data-i="minus"></i></button><button id="zoomIn" title="Zoom in" aria-label="Zoom in"><i data-i="plus"></i></button></div>
+<button class="icon" id="expand" title="Expand chart" aria-label="Expand chart"><i data-i="expand"></i></button>
+</div>
+</div>
+<div class="quote"><strong id="price">—</strong><span id="change"></span><small id="day"></small></div>
+<div id="plot" class="plot"><canvas id="priceChart" tabindex="0" role="img" aria-label="Price chart. Drag to move back in time, use the zoom buttons or arrow keys."></canvas><div class="tooltip" id="chartTip" hidden></div><div id="plotState" hidden></div><button class="liveBtn" id="liveBtn" hidden>Back to live<i data-i="right"></i></button></div>
+<div class="chartBottom"><span id="source"></span><span id="quoteTime"></span></div>
+</section>
+<section class="card indicators">
+<div class="row indicatorTop"><h2>Indicators</h2><button class="icon" data-help="rules" title="Indicator rules" aria-label="Indicator rules"><i data-i="info"></i></button></div>
+<div id="indicators"></div>
+<div class="indBottom row"><span>1m candles</span><span id="next"></span></div>
+</section>
+</div>
+<section class="card recent">
+<div class="row sectionTop"><h2>Recent signals</h2><button class="link" data-page="record">Track record<i data-i="right"></i></button></div>
+<div id="recent"></div>
+</section>
+</section>
+
+<section id="record" hidden>
+<div class="row titleRow"><div><h1>Track record</h1><p>Every live call 5starz made on BTC, checked against what actually happened.</p></div>
+<div class="recControls"><div class="segments modes" id="recMode"><button data-rec="kalshi" class="active">Kalshi 15m</button><button data-rec="scalp">Scalp 5m</button></div><select id="recN" aria-label="Votes required"></select></div></div>
+<div id="recordView"><div class="notice neutral">Loading the track record…</div></div>
+</section>
+
+<section id="test" hidden>
+<div class="row titleRow"><div><h1>Backtest</h1><p>Replay the rules on completed candles, or train them to find better settings.</p></div><div id="modeTest"></div></div>
+<section class="card controls">
+<label>Period<select id="period"><option value="1">Last 24 hours</option><option value="3">Last 3 days</option><option value="7">Last 7 days</option><option value="0">Offline sample · 24h</option></select></label>
+<label>Agreement<select id="testN" class="threshold"></select></label>
+<label id="testCostLabel">Round-trip cost (bps)<input type="number" inputmode="decimal" id="testCost" min="0" max="500" step=".1"></label>
+<button class="btn" id="run"><i data-i="play"></i>Run backtest</button>
+<button class="btn ghost" id="train"><i data-i="spark"></i>Train settings</button>
+</section>
+<div id="tuneBox"></div>
+<div id="report" aria-live="polite"></div>
+</section>
+<footer><span>5starz &nbsp;·&nbsp; Signals for research only, not financial advice. Trading involves risk.</span><button class="link" data-help="rules">How it works <i data-i="info"></i></button></footer>
+</main>
+<nav class="tabbar" aria-label="Sections"><button data-page="home" class="active"><i data-i="activity"></i>Signals</button><button data-page="record"><i data-i="trophy"></i>Record</button><button data-page="test"><i data-i="history"></i>Backtest</button><button data-open="alerts"><i data-i="bell"></i>Alerts</button></nav>
+<dialog id="dialog"><div class="modalHead row"><h2 id="modalTitle"></h2><button class="icon" id="close" title="Close" aria-label="Close dialog"><i data-i="close"></i></button></div><div id="modal"></div></dialog>
+<div class="toast" role="status" id="toast" hidden></div>
+<noscript>5starz needs JavaScript.</noscript>
+<script src="/sample.js"></script>
+<script src="/engine.js"></script>
+<script src="/app.js"></script>
+</body></html>

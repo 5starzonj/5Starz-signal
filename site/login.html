@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log in · 5starz</title>
+<meta name="theme-color" content="#0e0f11">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0f11;--card:#18191c;--edge:#2b2c30;--muted:#a3a5ae;--fg:#f7f7f8;--pos:#66e3b2;--neg:#ff838f;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 Inter,Arial,sans-serif;letter-spacing:-.011em;-webkit-font-smoothing:antialiased}
+a{color:inherit}h1,h2,p{margin:0}
+header{border-bottom:1px solid #222327;background:#101113}
+header div{width:min(1180px,calc(100% - 32px));margin:auto;height:68px;display:flex;align-items:center}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none}.logo span{font-size:24px;font-weight:800;font-style:italic;letter-spacing:-.06em}
+.btn{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:48px;padding:0 20px;border-radius:12px;background:#f4f5f7;color:#141518;font:600 16px Inter,sans-serif;border:0;cursor:pointer;text-decoration:none}
+.btn:hover{background:#fff}.btn.ghost{background:#222327;color:#fff;border:1px solid #3a3b40}.btn:disabled{opacity:.6;cursor:progress}
+.btn:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.muted{color:var(--muted)}
+[hidden]{display:none!important}
+label{display:block;font-size:14px;color:#c6c8ce;font-weight:500}
+input{display:block;width:100%;margin-top:8px;height:48px;border:1px solid #38393e;border-radius:10px;padding:0 14px;background:#111215;color:var(--fg);font:16px Inter,sans-serif}
+.err{color:var(--neg);font-size:14px;min-height:22px;margin-top:10px}
+</style>
+</head>
+<body>
+<header><div><a class="logo" href="/"><svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><path d="M29 4L32 18L46 19L33 28L35 42L23 34L8 42L15 27L4 18L20 18Z" fill="#fff"/></svg><span>5starz</span></a></div></header>
+<style>.card{width:min(440px,calc(100% - 32px));margin:64px auto;background:var(--card);border:1px solid var(--edge);border-radius:20px;padding:32px}.card h1{font-size:28px;letter-spacing:-.035em;margin-bottom:8px}.stack{display:grid;gap:14px;margin-top:24px}</style>
+<main class="card">
+  <h1>Log in</h1>
+  <p class="muted" id="sub">Enter the email you subscribed with. We'll email you a 6-digit code.</p>
+  <form id="f1" class="stack" novalidate>
+    <label>Email<input id="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+    <button class="btn" id="b1">Email me a code</button>
+  </form>
+  <form id="f2" class="stack" hidden novalidate>
+    <label>6-digit code<input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required placeholder="123456"></label>
+    <button class="btn" id="b2">Log in</button>
+    <button class="btn ghost" type="button" id="back">Use a different email</button>
+  </form>
+  <p class="err" id="err" role="alert"></p>
+  <p class="muted" style="font-size:14px">New here? <a href="/#pricing">See plans</a></p>
+</main>
+<script>
+{
+  const $ = id => document.getElementById(id)
+  async function post(url, data, btn) {
+    $('err').textContent = ''; btn.disabled = true
+    try {
+      const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+      const j = await r.json().catch(() => ({}))
+      if (!r.ok) throw Error(j.error || 'Something went wrong. Try again.')
+      return j
+    } catch (e) { $('err').textContent = e.message; return null } finally { btn.disabled = false }
+  }
+  $('f1').onsubmit = async e => {
+    e.preventDefault()
+    const email = $('email').value.trim()
+    if (!email.includes('@')) { $('err').textContent = 'Enter a valid email address.'; return }
+    if (await post('/api/login/start', { email }, $('b1'))) {
+      $('f1').hidden = true; $('f2').hidden = false
+      $('sub').textContent = 'We sent a code to ' + email + '. It expires in 10 minutes. Check spam if you don\'t see it.'
+      $('code').focus()
+    }
+  }
+  $('f2').onsubmit = async e => {
+    e.preventDefault()
+    const j = await post('/api/login/verify', { code: $('code').value }, $('b2'))
+    if (j) location.href = j.next
+  }
+  $('back').onclick = () => { $('f2').hidden = true; $('f1').hidden = false; $('err').textContent = ''; $('sub').textContent = 'Enter the email you subscribed with. We\'ll email you a 6-digit code.' }
+}
+</script>
+</body>
+</html>
